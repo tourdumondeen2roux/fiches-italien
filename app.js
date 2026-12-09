@@ -15,11 +15,15 @@ try {
 let index = 0;
 let minuteur = null;
 let dejaValide = false;
+let reco = null;
+let ecoute = false;
+let modeAuto = false;
 
 const carte = document.getElementById("carte");
 const compteur = document.getElementById("compteur");
 const resultat = document.getElementById("resultat");
 const champ = document.getElementById("reponse");
+const boutonMicro = document.getElementById("micro");
 
 function sauvegarder() {
   try { localStorage.setItem("motsV3", JSON.stringify(mots)); } catch (e) {}
@@ -59,6 +63,7 @@ function motSuivant() {
   clearTimeout(minuteur);
   index = choisirCarte();
   afficher();
+  if (modeAuto) demarrerMicro();
 }
 
 function changerScore(bon) {
@@ -69,41 +74,137 @@ function changerScore(bon) {
 
 function voirReponse() {
   clearTimeout(minuteur);
+  arreterMicro();
   carte.textContent = mots[index].it;
   carte.className = "verso";
   changerScore(false);
 }
 
-function estBon() {
-  const dit = normaliser(champ.value);
+function estBonTexte(texte) {
+  const dit = normaliser(texte);
   if (!dit) return false;
   const attendu = normaliser(mots[index].it);
   return dit === attendu || dit.split(" ").includes(attendu);
+}
+
+function estBon() {
+  return estBonTexte(champ.value);
+}
+
+function succes() {
+  if (dejaValide) return;
+  dejaValide = true;
+  arreterMicro();
+  clearTimeout(minuteur);
+  carte.textContent = mots[index].it;
+  carte.className = "verso";
+  resultat.textContent = "✅ Bravo !";
+  changerScore(true);
+  minuteur = setTimeout(motSuivant, 1200);
 }
 
 function verifier(auto) {
   const dit = normaliser(champ.value);
   if (!dit) return;
   if (estBon()) {
-    clearTimeout(minuteur);
-    dejaValide = true;
-    carte.textContent = mots[index].it;
-    carte.className = "verso";
-    resultat.textContent = "✅ Bravo !";
-    changerScore(true);
-    minuteur = setTimeout(motSuivant, 1200);
+    succes();
   } else if (auto !== true) {
     carte.className = "faux";
     resultat.textContent = "❌ J'ai compris : « " + champ.value + " ». Réessayez.";
   }
 }
 
+/* ---------- Micro automatique ---------- */
+
+const Reconnaissance = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function majBoutonMicro() {
+  if (ecoute) {
+    boutonMicro.textContent = "🔴 J'écoute... (toucher pour arrêter)";
+    boutonMicro.className = "ecoute";
+  } else {
+    boutonMicro.textContent = modeAuto ? "🎤 Reprendre l'écoute" : "🎤 Parler";
+    boutonMicro.className = "";
+  }
+}
+
+function demarrerMicro() {
+  if (!Reconnaissance) {
+    resultat.textContent = "Micro non disponible : utilisez la dictée du clavier.";
+    return;
+  }
+  if (ecoute || dejaValide) return;
+
+  reco = new Reconnaissance();
+  reco.lang = "it-IT";
+  reco.continuous = false;
+  reco.interimResults = true;
+  reco.maxAlternatives = 5;
+
+  reco.onstart = () => { ecoute = true; majBoutonMicro(); };
+
+  reco.onresult = (event) => {
+    let trouve = false;
+    let dernier = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (let j = 0; j < event.results[i].length; j++) {
+        const texte = event.results[i][j].transcript;
+        if (j === 0) dernier = texte;
+        if (estBonTexte(texte)) { trouve = true; dernier = texte; }
+      }
+    }
+    champ.value = dernier;
+    if (trouve) succes();
+  };
+
+  reco.onerror = (e) => {
+    ecoute = false;
+    majBoutonMicro();
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      modeAuto = false;
+      resultat.textContent = "Autorisez le micro et la reconnaissance vocale dans les réglages de l'iPhone.";
+    }
+  };
+
+  reco.onend = () => {
+    ecoute = false;
+    majBoutonMicro();
+    // Si rien de correct n'a été dit, on rouvre le micro pour réessayer
+    if (modeAuto && !dejaValide) {
+      setTimeout(() => { if (modeAuto && !dejaValide) demarrerMicro(); }, 400);
+    }
+  };
+
+  try { reco.start(); } catch (e) {}
+}
+
+function arreterMicro() {
+  if (reco) {
+    try { reco.stop(); } catch (e) {}
+  }
+  ecoute = false;
+  majBoutonMicro();
+}
+
+boutonMicro.addEventListener("click", () => {
+  if (ecoute || modeAuto) {
+    modeAuto = false;
+    arreterMicro();
+  } else {
+    modeAuto = true;
+    demarrerMicro();
+  }
+});
+
+/* ---------- Boutons ---------- */
+
 document.getElementById("verifier").addEventListener("click", () => verifier(false));
 document.getElementById("oui").addEventListener("click", motSuivant);
 document.getElementById("non").addEventListener("click", voirReponse);
 champ.addEventListener("keydown", (e) => { if (e.key === "Enter") verifier(false); });
 champ.addEventListener("input", () => {
-  if (!dejaValide && estBon()) verifier(true);
+  if (!dejaValide && estBon()) succes();
 });
 
 afficher();
+majBoutonMicro();
