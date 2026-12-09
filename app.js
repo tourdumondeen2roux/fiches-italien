@@ -14,6 +14,7 @@ try {
 
 let index = 0;
 let minuteur = null;
+let dejaValide = false;
 
 const carte = document.getElementById("carte");
 const compteur = document.getElementById("compteur");
@@ -50,6 +51,7 @@ function afficher() {
   carte.className = "";
   resultat.textContent = "";
   champ.value = "";
+  dejaValide = false;
   compteur.textContent = mots.length + " mots • score : " + mot.score;
 }
 
@@ -72,26 +74,36 @@ function voirReponse() {
   changerScore(false);
 }
 
-function verifier() {
+function estBon() {
+  const dit = normaliser(champ.value);
+  if (!dit) return false;
+  const attendu = normaliser(mots[index].it);
+  return dit === attendu || dit.split(" ").includes(attendu);
+}
+
+function verifier(auto) {
   const dit = normaliser(champ.value);
   if (!dit) return;
-  const attendu = normaliser(mots[index].it);
-  const bon = dit === attendu || dit.split(" ").includes(attendu);
-  if (bon) {
+  if (estBon()) {
+    clearTimeout(minuteur);
+    dejaValide = true;
     carte.textContent = mots[index].it;
     carte.className = "verso";
     resultat.textContent = "✅ Bravo !";
     changerScore(true);
     minuteur = setTimeout(motSuivant, 1200);
-  } else {
+  } else if (auto !== true) {
     carte.className = "faux";
     resultat.textContent = "❌ J'ai compris : « " + champ.value + " ». Réessayez.";
   }
 }
 
-document.getElementById("verifier").addEventListener("click", verifier);
+document.getElementById("verifier").addEventListener("click", () => verifier(false));
 document.getElementById("oui").addEventListener("click", motSuivant);
 document.getElementById("non").addEventListener("click", voirReponse);
-champ.addEventListener("keydown", (e) => { if (e.key === "Enter") verifier(); });
+champ.addEventListener("keydown", (e) => { if (e.key === "Enter") verifier(false); });
+champ.addEventListener("input", () => {
+  if (!dejaValide && estBon()) verifier(true);
+});
 
 afficher();
