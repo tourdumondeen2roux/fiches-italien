@@ -63,7 +63,6 @@ function motSuivant() {
   clearTimeout(minuteur);
   index = choisirCarte();
   afficher();
-  if (modeAuto) demarrerMicro();
 }
 
 function changerScore(bon) {
@@ -74,9 +73,9 @@ function changerScore(bon) {
 
 function voirReponse() {
   clearTimeout(minuteur);
-  arreterMicro();
   carte.textContent = mots[index].it;
   carte.className = "verso";
+  dejaValide = true;
   changerScore(false);
 }
 
@@ -94,7 +93,6 @@ function estBon() {
 function succes() {
   if (dejaValide) return;
   dejaValide = true;
-  arreterMicro();
   clearTimeout(minuteur);
   carte.textContent = mots[index].it;
   carte.className = "verso";
@@ -114,18 +112,68 @@ function verifier(auto) {
   }
 }
 
-/* ---------- Micro automatique ---------- */
+/* ---------- Micro : un seul objet, ouvert en continu ---------- */
 
 const Reconnaissance = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function majBoutonMicro() {
-  if (ecoute) {
-    boutonMicro.textContent = "🔴 J'écoute... (toucher pour arrêter)";
+  if (modeAuto) {
+    boutonMicro.textContent = "🔴 Micro actif (toucher pour arrêter)";
     boutonMicro.className = "ecoute";
   } else {
-    boutonMicro.textContent = modeAuto ? "🎤 Reprendre l'écoute" : "🎤 Parler";
+    boutonMicro.textContent = "🎤 Parler";
     boutonMicro.className = "";
   }
+}
+
+function creerReco() {
+  const r = new Reconnaissance();
+  r.lang = "it-IT";
+  r.continuous = true;
+  r.interimResults = true;
+  r.maxAlternatives = 5;
+
+  r.onstart = () => { ecoute = true; majBoutonMicro(); };
+
+  r.onresult = (event) => {
+    // Si le mot est déjà validé, on ignore ce qui est dit en attendant le mot suivant
+    if (dejaValide) return;
+    let trouve = false;
+    let dernier = "";
+    const i = event.results.length - 1;
+    for (let j = 0; j < event.results[i].length; j++) {
+      const texte = event.results[i][j].transcript;
+      if (j === 0) dernier = texte;
+      if (estBonTexte(texte)) { trouve = true; dernier = texte; }
+    }
+    champ.value = dernier;
+    if (trouve) succes();
+  };
+
+  r.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      modeAuto = false;
+      resultat.textContent = "Autorisez le micro et la reconnaissance vocale dans les réglages de l'iPhone.";
+      majBoutonMicro();
+    }
+  };
+
+  r.onend = () => {
+    ecoute = false;
+    // iOS coupe parfois le micro tout seul : on le relance si le mode est actif
+    if (modeAuto) {
+      setTimeout(() => {
+        if (modeAuto && !ecoute) {
+          reco = creerReco();
+          try { reco.start(); } catch (e) {}
+        }
+      }, 300);
+    } else {
+      majBoutonMicro();
+    }
+  };
+
+  return r;
 }
 
 function demarrerMicro() {
@@ -133,52 +181,14 @@ function demarrerMicro() {
     resultat.textContent = "Micro non disponible : utilisez la dictée du clavier.";
     return;
   }
-  if (ecoute || dejaValide) return;
-
-  reco = new Reconnaissance();
-  reco.lang = "it-IT";
-  reco.continuous = false;
-  reco.interimResults = true;
-  reco.maxAlternatives = 5;
-
-  reco.onstart = () => { ecoute = true; majBoutonMicro(); };
-
-  reco.onresult = (event) => {
-    let trouve = false;
-    let dernier = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      for (let j = 0; j < event.results[i].length; j++) {
-        const texte = event.results[i][j].transcript;
-        if (j === 0) dernier = texte;
-        if (estBonTexte(texte)) { trouve = true; dernier = texte; }
-      }
-    }
-    champ.value = dernier;
-    if (trouve) succes();
-  };
-
-  reco.onerror = (e) => {
-    ecoute = false;
-    majBoutonMicro();
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-      modeAuto = false;
-      resultat.textContent = "Autorisez le micro et la reconnaissance vocale dans les réglages de l'iPhone.";
-    }
-  };
-
-  reco.onend = () => {
-    ecoute = false;
-    majBoutonMicro();
-    // Si rien de correct n'a été dit, on rouvre le micro pour réessayer
-    if (modeAuto && !dejaValide) {
-      setTimeout(() => { if (modeAuto && !dejaValide) demarrerMicro(); }, 400);
-    }
-  };
-
+  modeAuto = true;
+  majBoutonMicro();
+  reco = creerReco();
   try { reco.start(); } catch (e) {}
 }
 
 function arreterMicro() {
+  modeAuto = false;
   if (reco) {
     try { reco.stop(); } catch (e) {}
   }
@@ -187,11 +197,9 @@ function arreterMicro() {
 }
 
 boutonMicro.addEventListener("click", () => {
-  if (ecoute || modeAuto) {
-    modeAuto = false;
+  if (modeAuto) {
     arreterMicro();
   } else {
-    modeAuto = true;
     demarrerMicro();
   }
 });
