@@ -6,8 +6,14 @@ const motsParDefaut = [
   { it: "Acqua", fr: "Eau", score: 0 },
   { it: "Pane", fr: "Pain", score: 0 },
 ];
+let mots;
+try {
+  mots = JSON.parse(localStorage.getItem("motsV2"));
+} catch (e) {
+  mots = null;
+}
+if (!Array.isArray(mots) || mots.length === 0) mots = motsParDefaut;
 
-let mots = JSON.parse(localStorage.getItem("mots")) || motsParDefaut;
 let index = 0;
 
 const carte = document.getElementById("carte");
@@ -16,7 +22,7 @@ const resultat = document.getElementById("resultat");
 const boutonMicro = document.getElementById("micro");
 
 function sauvegarder() {
-  localStorage.setItem("mots", JSON.stringify(mots));
+  localStorage.setItem("motsV2", JSON.stringify(mots));
 }
 
 function choisirCarte() {
