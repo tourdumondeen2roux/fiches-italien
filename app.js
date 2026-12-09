@@ -45,7 +45,7 @@ function normaliser(texte) {
 
 function afficher() {
   const mot = mots[index];
-  carte.textContent = mot.it;
+  carte.textContent = mot.fr;
   carte.className = "";
   resultat.textContent = "";
   champ.value = "";
@@ -64,7 +64,7 @@ function changerScore(bon) {
 }
 
 function voirReponse() {
-  carte.textContent = mots[index].fr;
+  carte.textContent = mots[index].it;
   carte.className = "verso";
   changerScore(false);
 }
@@ -72,10 +72,10 @@ function voirReponse() {
 function verifier() {
   const dit = normaliser(champ.value);
   if (!dit) return;
-  const attendu = normaliser(mots[index].fr);
+  const attendu = normaliser(mots[index].it);
   const bon = dit === attendu || dit.split(" ").includes(attendu);
   if (bon) {
-    carte.textContent = mots[index].fr;
+    carte.textContent = mots[index].it;
     carte.className = "verso";
     resultat.textContent = "✅ Bravo !";
     changerScore(true);
