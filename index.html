@@ -24,7 +24,7 @@
     #carte {
       width: 100%;
       max-width: 340px;
-      height: 220px;
+      height: 200px;
       background: white;
       border-radius: 20px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.1);
@@ -34,14 +34,18 @@
       font-size: 32px;
       text-align: center;
       padding: 20px;
-      cursor: pointer;
     }
     #carte.verso { background: #34c759; color: white; }
     #carte.faux { background: #ff3b30; color: white; }
-    #resultat {
-      min-height: 28px;
+    #resultat { min-height: 28px; margin-top: 14px; font-size: 18px; text-align: center; }
+    #reponse {
+      width: 100%;
+      max-width: 340px;
+      font-size: 20px;
+      padding: 14px;
       margin-top: 14px;
-      font-size: 18px;
+      border: 2px solid #ccc;
+      border-radius: 12px;
       text-align: center;
     }
     button {
@@ -50,33 +54,30 @@
       border: none;
       border-radius: 12px;
       color: white;
-      cursor: pointer;
     }
-    #micro {
-      background: #007aff;
-      font-size: 20px;
-      padding: 18px 32px;
-      margin-top: 16px;
-    }
-    #micro.ecoute { background: #ff3b30; }
+    #verifier { background: #007aff; width: 100%; max-width: 340px; margin-top: 12px; font-size: 18px; }
     .boutons { display: flex; gap: 12px; margin-top: 16px; }
     #non { background: #ff9500; }
     #oui { background: #5856d6; }
+    #aide { color: #666; font-size: 14px; margin-top: 16px; text-align: center; max-width: 340px; }
   </style>
 </head>
 <body>
   <h1>🇮🇹 Fiches Italien</h1>
   <div id="compteur"></div>
-  <div id="carte"></div>
+  <div id="carte">Chargement...</div>
   <div id="resultat"></div>
 
-  <button id="micro">🎤 Dire en français</button>
+  <input id="reponse" type="text" placeholder="Touchez ici puis 🎤 du clavier" autocomplete="off" autocapitalize="off" autocorrect="off">
+  <button id="verifier">Vérifier</button>
 
   <div class="boutons">
     <button id="non">Voir la réponse</button>
     <button id="oui">Mot suivant ➜</button>
   </div>
 
-  <script src="app.js"></script>
+  <div id="aide">Astuce : touchez le champ, appuyez sur le micro 🎤 du clavier iPhone, dites le mot en français.</div>
+
+  <script src="app.js?v=3"></script>
 </body>
 </html>
