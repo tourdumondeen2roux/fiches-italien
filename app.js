@@ -13,6 +13,7 @@ try {
 } catch (e) {}
 
 let index = 0;
+let minuteur = null;
 
 const carte = document.getElementById("carte");
 const compteur = document.getElementById("compteur");
@@ -45,15 +46,12 @@ function normaliser(texte) {
 
 function afficher() {
   const mot = mots[index];
-  carte.textContent = mot.it;
+  carte.textContent = mot.fr;
   carte.className = "";
   resultat.textContent = "";
   champ.value = "";
   compteur.textContent = mots.length + " mots • score : " + mot.score;
 }
-
-function motSuivant() {
-  let minuteur = null;
 
 function motSuivant() {
   clearTimeout(minuteur);
@@ -68,6 +66,7 @@ function changerScore(bon) {
 }
 
 function voirReponse() {
+  clearTimeout(minuteur);
   carte.textContent = mots[index].it;
   carte.className = "verso";
   changerScore(false);
@@ -78,12 +77,12 @@ function verifier() {
   if (!dit) return;
   const attendu = normaliser(mots[index].it);
   const bon = dit === attendu || dit.split(" ").includes(attendu);
-    if (bon) {
+  if (bon) {
     carte.textContent = mots[index].it;
     carte.className = "verso";
     resultat.textContent = "✅ Bravo !";
     changerScore(true);
-    setTimeout(motSuivant, 1200);
+    minuteur = setTimeout(motSuivant, 1200);
   } else {
     carte.className = "faux";
     resultat.textContent = "❌ J'ai compris : « " + champ.value + " ». Réessayez.";
