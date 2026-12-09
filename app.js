@@ -74,11 +74,12 @@ function verifier() {
   if (!dit) return;
   const attendu = normaliser(mots[index].it);
   const bon = dit === attendu || dit.split(" ").includes(attendu);
-  if (bon) {
+    if (bon) {
     carte.textContent = mots[index].it;
     carte.className = "verso";
     resultat.textContent = "✅ Bravo !";
     changerScore(true);
+    setTimeout(motSuivant, 1200);
   } else {
     carte.className = "faux";
     resultat.textContent = "❌ J'ai compris : « " + champ.value + " ». Réessayez.";
