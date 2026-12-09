@@ -37,7 +37,13 @@
       cursor: pointer;
     }
     #carte.verso { background: #34c759; color: white; }
-    .boutons { display: flex; gap: 12px; margin-top: 20px; }
+    #carte.faux { background: #ff3b30; color: white; }
+    #resultat {
+      min-height: 28px;
+      margin-top: 14px;
+      font-size: 18px;
+      text-align: center;
+    }
     button {
       font-size: 16px;
       padding: 14px 20px;
@@ -46,34 +52,29 @@
       color: white;
       cursor: pointer;
     }
-    #non { background: #ff3b30; }
-    #oui { background: #007aff; }
-    .ajout { margin-top: 30px; width: 100%; max-width: 340px; }
-    input {
-      width: 100%;
-      padding: 12px;
-      margin-bottom: 8px;
-      font-size: 16px;
-      border: 1px solid #ccc;
-      border-radius: 10px;
+    #micro {
+      background: #007aff;
+      font-size: 20px;
+      padding: 18px 32px;
+      margin-top: 16px;
     }
-    #ajouter { background: #5856d6; width: 100%; }
+    #micro.ecoute { background: #ff3b30; }
+    .boutons { display: flex; gap: 12px; margin-top: 16px; }
+    #non { background: #ff9500; }
+    #oui { background: #5856d6; }
   </style>
 </head>
 <body>
   <h1>🇮🇹 Fiches Italien</h1>
   <div id="compteur"></div>
   <div id="carte"></div>
+  <div id="resultat"></div>
+
+  <button id="micro">🎤 Dire en français</button>
 
   <div class="boutons">
-    <button id="non">✗ Je ne savais pas</button>
-    <button id="oui">✓ Je savais</button>
-  </div>
-
-  <div class="ajout">
-    <input id="champ-it" placeholder="Mot en italien">
-    <input id="champ-fr" placeholder="Traduction en français">
-    <button id="ajouter">Ajouter ce mot</button>
+    <button id="non">Voir la réponse</button>
+    <button id="oui">Mot suivant ➜</button>
   </div>
 
   <script src="app.js"></script>
