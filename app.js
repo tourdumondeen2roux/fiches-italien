@@ -45,7 +45,7 @@ function normaliser(texte) {
 
 function afficher() {
   const mot = mots[index];
-  carte.textContent = mot.fr;
+  carte.textContent = mot.it;
   carte.className = "";
   resultat.textContent = "";
   champ.value = "";
