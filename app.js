@@ -53,6 +53,10 @@ function afficher() {
 }
 
 function motSuivant() {
+  let minuteur = null;
+
+function motSuivant() {
+  clearTimeout(minuteur);
   index = choisirCarte();
   afficher();
 }
