@@ -409,6 +409,33 @@ document.getElementById("btnReset").onclick = () => {
 majScores();
 majBoutonMicro();
 afficher();
+  // ---------- VIDER LE CHAMP À CHAQUE NOUVELLE QUESTION ----------
+(function () {
+  const champ = document.getElementById("reponse");
+  const pronom = document.getElementById("pronom");
+  const verbe = document.getElementById("verbe");
+  const temps = document.getElementById("temps");
+  let derniere = "";
+
+  function signature() {
+    return verbe.textContent + "|" + temps.textContent + "|" + pronom.textContent;
+  }
+
+  function nettoyer() {
+    const s = signature();
+    if (s === derniere) return;
+    derniere = s;
+    champ.value = "";
+    if (typeof timerFrappe !== "undefined") clearTimeout(timerFrappe);
+    document.getElementById("feedback").textContent = "";
+  }
+
+  const obs = new MutationObserver(nettoyer);
+  [verbe, temps, pronom].forEach(el =>
+    obs.observe(el, { childList: true, characterData: true, subtree: true })
+  );
+  derniere = signature();
+})();
 </script>
 </body>
 </html>
