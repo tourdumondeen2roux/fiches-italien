@@ -300,7 +300,7 @@ function creerReco() {
 
   r.onstart = () => { ecoute = true; majBoutonMicro(); };
 
-  r.onresult = (event) => {
+   r.onresult = (event) => {
     if (repondu) return;
     let trouve = false;
     let dernier = "";
@@ -311,7 +311,12 @@ function creerReco() {
       if (estBonTexte(texte)) { trouve = true; dernier = texte; }
     }
     document.getElementById("reponse").value = dernier;
-    if (trouve) succes();
+    if (trouve) { succes(); return; }
+    // Phrase terminée et fausse : on le dit tout de suite
+    if (event.results[i].isFinal && dernier.trim()) {
+      document.getElementById("feedback").innerHTML =
+        `<span class="ko">❌ J'ai compris « ${dernier.trim()} ». Réessaie !</span>`;
+    }
   };
 
   r.onerror = (e) => {
@@ -363,8 +368,22 @@ document.getElementById("btnVerifier").onclick = () => verifier(document.getElem
 document.getElementById("reponse").addEventListener("keydown", e => {
   if (e.key === "Enter") { repondu ? afficher() : verifier(e.target.value); }
 });
+let timerFrappe = null;
 document.getElementById("reponse").addEventListener("input", e => {
-  if (!repondu && estBonTexte(e.target.value)) succes();
+  clearTimeout(timerFrappe);
+  if (repondu) return;
+  if (estBonTexte(e.target.value)) { succes(); return; }
+  // Si on arrête de taper 1,5 s : on juge automatiquement
+  if (e.target.value.trim()) {
+    timerFrappe = setTimeout(() => {
+      if (!repondu && !estBonTexte(e.target.value)) {
+        document.getElementById("feedback").innerHTML =
+          `<span class="ko">❌ Ce n'est pas ça, réessaie ou appuie sur Suivant.</span>`;
+      }
+    }, 1500);
+  } else {
+    document.getElementById("feedback").textContent = "";
+  }
 });
 document.getElementById("btnSuivant").onclick = suivant;
 document.getElementById("filtreTemps").onchange = afficher;
