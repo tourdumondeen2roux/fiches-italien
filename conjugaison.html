@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conjugaison italienne</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 0 auto; padding: 16px; background: #f6f7fb; color: #222; }
+  h1 { font-size: 1.3rem; text-align: center; }
+  .card { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 14px; text-align: center; }
+  .verbe { font-size: 2rem; font-weight: 700; }
+  .infos { color: #666; margin: 6px 0 14px; }
+  .pronom { font-size: 1.4rem; color: #2a5bd7; font-weight: 600; }
+  input[type=text] { width: 100%; box-sizing: border-box; font-size: 1.2rem; padding: 12px; border: 2px solid #ccd; border-radius: 10px; text-align: center; }
+  button { font-size: 1rem; padding: 11px 16px; margin: 6px 4px 0; border: 0; border-radius: 10px; background: #2a5bd7; color: #fff; cursor: pointer; }
+  button.sec { background: #8892b0; }
+  button:disabled { opacity: .5; }
+  .ok { color: #1a8f3c; font-weight: 700; }
+  .ko { color: #c62828; font-weight: 700; }
+  select { padding: 8px; border-radius: 8px; border: 1px solid #ccd; font-size: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  td, th { padding: 6px; border-bottom: 1px solid #eee; text-align: left; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<h1>🇮🇹 Conjugaison italienne</h1>
+
+<div class="card">
+  <div class="row">
+    <label>Temps :
+      <select id="filtreTemps">
+        <option value="tous">Tous</option>
+        <option value="presente">Presente</option>
+        <option value="passato">Passato prossimo</option>
+        <option value="imperfetto">Imperfetto</option>
+        <option value="futuro">Futuro</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="modeErreurs"> Réviser mes erreurs</label>
+  </div>
+</div>
+
+<div class="card">
+  <div class="verbe" id="verbe">…</div>
+  <div class="infos" id="temps">…</div>
+  <div class="pronom" id="pronom">…</div>
+  <br>
+  <input type="text" id="reponse" placeholder="Écris la forme conjuguée" autocomplete="off" autocapitalize="off">
+  <div class="row">
+    <button id="btnVerifier">Vérifier</button>
+    <button id="btnParler" class="sec">🎤 Parler</button>
+    <button id="btnIndice" class="sec">Indice</button>
+  </div>
+  <div class="row">
+    <button id="btnReponse" class="sec">Voir la réponse</button>
+    <button id="btnSuivant">Suivant →</button>
+  </div>
+  <p id="feedback"></p>
+</div>
+
+<div class="card">
+  <strong>Score :</strong> <span id="score">0 / 0</span>
+  <table id="tableScores"></table>
+  <button class="sec" id="btnReset">Réinitialiser</button>
+</div>
+
+<script>
+// ---------- DONNÉES ----------
+// Personnes : io, tu, lui/lei, noi, voi, loro
+const PERSONNES = ["io", "tu", "lui/lei", "noi", "voi", "loro"];
+const TEMPS_LABEL = {
+  presente: "Presente",
+  passato: "Passato prossimo",
+  imperfetto: "Imperfetto",
+  futuro: "Futuro semplice"
+};
+
+const VERBES = [
+  { inf: "essere", fr: "être",
+    presente: ["sono","sei","è","siamo","siete","sono"],
+    passato: ["sono stato","sei stato","è stato","siamo stati","siete stati","sono stati"],
+    imperfetto: ["ero","eri","era","eravamo","eravate","erano"],
+    futuro: ["sarò","sarai","sarà","saremo","sarete","saranno"] },
+  { inf: "avere", fr: "avoir",
+    presente: ["ho","hai","ha","abbiamo","avete","hanno"],
+    passato: ["ho avuto","hai avuto","ha avuto","abbiamo avuto","avete avuto","hanno avuto"],
+    imperfetto: ["avevo","avevi","aveva","avevamo","avevate","avevano"],
+    futuro: ["avrò","avrai","avrà","avremo","avrete","avranno"] },
+  { inf: "andare", fr: "aller",
+    presente: ["vado","vai","va","andiamo","andate","vanno"],
+    passato: ["sono andato","sei andato","è andato","siamo andati","siete andati","sono andati"],
+    imperfetto: ["andavo","andavi","andava","andavamo","andavate","andavano"],
+    futuro: ["andrò","andrai","andrà","andremo","andrete","andranno"] },
+  { inf: "fare", fr: "faire",
+    presente: ["faccio","fai","fa","facciamo","fate","fanno"],
+    passato: ["ho fatto","hai fatto","ha fatto","abbiamo fatto","avete fatto","hanno fatto"],
+    imperfetto: ["facevo","facevi","faceva","facevamo","facevate","facevano"],
+    futuro: ["farò","farai","farà","faremo","farete","faranno"] },
+  { inf: "stare", fr: "rester / aller (santé)",
+    presente: ["sto","stai","sta","stiamo","state","stanno"],
+    passato: ["sono stato","sei stato","è stato","siamo stati","siete stati","sono stati"],
+    imperfetto: ["stavo","stavi","stava","stavamo","stavate","stavano"],
+    futuro: ["starò","starai","starà","staremo","starete","staranno"] },
+  { inf: "venire", fr: "venir",
+    presente: ["vengo","vieni","viene","veniamo","venite","vengono"],
+    passato: ["sono venuto","sei venuto","è venuto","siamo venuti","siete venuti","sono venuti"],
+    imperfetto: ["venivo","venivi","veniva","venivamo","venivate","venivano"],
+    futuro: ["verrò","verrai","verrà","verremo","verrete","verranno"] },
+  { inf: "volere", fr: "vouloir",
+    presente: ["voglio","vuoi","vuole","vogliamo","volete","vogliono"],
+    passato: ["ho voluto","hai voluto","ha voluto","abbiamo voluto","avete voluto","hanno voluto"],
+    imperfetto: ["volevo","volevi","voleva","volevamo","volevate","volevano"],
+    futuro: ["vorrò","vorrai","vorrà","vorremo","vorrete","vorranno"] },
+  { inf: "potere", fr: "pouvoir",
+    presente: ["posso","puoi","può","possiamo","potete","possono"],
+    passato: ["ho potuto","hai potuto","ha potuto","abbiamo potuto","avete potuto","hanno potuto"],
+    imperfetto: ["potevo","potevi","poteva","potevamo","potevate","potevano"],
+    futuro: ["potrò","potrai","potrà","potremo","potrete","potranno"] },
+  { inf: "dovere", fr: "devoir",
+    presente: ["devo","devi","deve","dobbiamo","dovete","devono"],
+    passato: ["ho dovuto","hai dovuto","ha dovuto","abbiamo dovuto","avete dovuto","hanno dovuto"],
+    imperfetto: ["dovevo","dovevi","doveva","dovevamo","dovevate","dovevano"],
+    futuro: ["dovrò","dovrai","dovrà","dovremo","dovrete","dovranno"] },
+  { inf: "dire", fr: "dire",
+    presente: ["dico","dici","dice","diciamo","dite","dicono"],
+    passato: ["ho detto","hai detto","ha detto","abbiamo detto","avete detto","hanno detto"],
+    imperfetto: ["dicevo","dicevi","diceva","dicevamo","dicevate","dicevano"],
+    futuro: ["dirò","dirai","dirà","diremo","direte","diranno"] },
+  { inf: "vedere", fr: "voir",
+    presente: ["vedo","vedi","vede","vediamo","vedete","vedono"],
+    passato: ["ho visto","hai visto","ha visto","abbiamo visto","avete visto","hanno visto"],
+    imperfetto: ["vedevo","vedevi","vedeva","vedevamo","vedevate","vedevano"],
+    futuro: ["vedrò","vedrai","vedrà","vedremo","vedrete","vedranno"] },
+  { inf: "prendere", fr: "prendre",
+    presente: ["prendo","prendi","prende","prendiamo","prendete","prendono"],
+    passato: ["ho preso","hai preso","ha preso","abbiamo preso","avete preso","hanno preso"],
+    imperfetto: ["prendevo","prendevi","prendeva","prendevamo","prendevate","prendevano"],
+    futuro: ["prenderò","prenderai","prenderà","prenderemo","prenderete","prenderanno"] },
+  { inf: "capire", fr: "comprendre",
+    presente: ["capisco","capisci","capisce","capiamo","capite","capiscono"],
+    passato: ["ho capito","hai capito","ha capito","abbiamo capito","avete capito","hanno capito"],
+    imperfetto: ["capivo","capivi","capiva","capivamo","capivate","capivano"],
+    futuro: ["capirò","capirai","capirà","capiremo","capirete","capiranno"] },
+  { inf: "parlare", fr: "parler",
+    presente: ["parlo","parli","parla","parliamo","parlate","parlano"],
+    passato: ["ho parlato","hai parlato","ha parlato","abbiamo parlato","avete parlato","hanno parlato"],
+    imperfetto: ["parlavo","parlavi","parlava","parlavamo","parlavate","parlavano"],
+    futuro: ["parlerò","parlerai","parlerà","parleremo","parlerete","parleranno"] },
+  { inf: "mangiare", fr: "manger",
+    presente: ["mangio","mangi","mangia","mangiamo","mangiate","mangiano"],
+    passato: ["ho mangiato","hai mangiato","ha mangiato","abbiamo mangiato","avete mangiato","hanno mangiato"],
+    imperfetto: ["mangiavo","mangiavi","mangiava","mangiavamo","mangiavate","mangiavano"],
+    futuro: ["mangerò","mangerai","mangerà","mangeremo","mangerete","mangeranno"] }
+];
+
+// ---------- ÉTAT & STOCKAGE ----------
+const CLE = "conjugaison_italien_v1";
+let etat = JSON.parse(localStorage.getItem(CLE) || "null") || {
+  total: 0, bon: 0,
+  parTemps: { presente:{b:0,t:0}, passato:{b:0,t:0}, imperfetto:{b:0,t:0}, futuro:{b:0,t:0} },
+  erreurs: {}   // clé "verbe|temps|personne" -> nombre d'erreurs
+};
+function sauver() { localStorage.setItem(CLE, JSON.stringify(etat)); }
+
+let courant = null;   // { v, temps, p, attendu }
+let repondu = false;
+
+// ---------- OUTILS ----------
+const norm = s => s.toLowerCase().trim().replace(/\s+/g, " ").replace(/[’']/g, "'");
+// Compare en ignorant les accents (utile pour la reconnaissance vocale)
+const sansAccent = s => norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+function tirer() {
+  const filtre = document.getElementById("filtreTemps").value;
+  const modeErr = document.getElementById("modeErreurs").checked;
+  const tempsListe = filtre === "tous" ? Object.keys(TEMPS_LABEL) : [filtre];
+
+  let candidats = [];
+  for (const v of VERBES) for (const t of tempsListe) for (let p = 0; p < 6; p++) {
+    const cle = `${v.inf}|${t}|${p}`;
+    const poids = 1 + (etat.erreurs[cle] || 0) * 3;     // les erreurs reviennent plus souvent
+    if (modeErr && !etat.erreurs[cle]) continue;
+    candidats.push({ v, t, p, poids });
+  }
+  if (!candidats.length) { alert("Aucune erreur à réviser pour l'instant 👍"); document.getElementById("modeErreurs").checked = false; return tirer(); }
+
+  const somme = candidats.reduce((s, c) => s + c.poids, 0);
+  let r = Math.random() * somme;
+  for (const c of candidats) { r -= c.poids; if (r <= 0) return c; }
+  return candidats[0];
+}
+
+function afficher() {
+  const c = tirer();
+  courant = { v: c.v, temps: c.t, p: c.p, attendu: c.v[c.t][c.p] };
+  repondu = false;
+  document.getElementById("verbe").textContent = c.v.inf;
+  document.getElementById("temps").textContent = `${c.v.fr} — ${TEMPS_LABEL[c.t]}`;
+  document.getElementById("pronom").textContent = PERSONNES[c.p];
+  document.getElementById("reponse").value = "";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("reponse").focus();
+}
+
+function enregistrer(juste) {
+  if (repondu) return;
+  repondu = true;
+  const t = courant.temps;
+  const cle = `${courant.v.inf}|${t}|${courant.p}`;
+  etat.total++; etat.parTemps[t].t++;
+  if (juste) {
+    etat.bon++; etat.parTemps[t].b++;
+    if (etat.erreurs[cle]) { etat.erreurs[cle]--; if (!etat.erreurs[cle]) delete etat.erreurs[cle]; }
+  } else {
+    etat.erreurs[cle] = (etat.erreurs[cle] || 0) + 1;
+  }
+  sauver(); majScores();
+}
+
+function verifier(texte) {
+  if (!texte.trim()) return;
+  const juste = norm(texte) === norm(courant.attendu);
+  const presqueJuste = !juste && sansAccent(texte) === sansAccent(courant.attendu);
+  const fb = document.getElementById("feedback");
+  if (juste) {
+    fb.innerHTML = `<span class="ok">✅ Bravo ! ${courant.attendu}</span>`;
+    enregistrer(true);
+  } else if (presqueJuste) {
+    fb.innerHTML = `<span class="ko">⚠️ Attention à l'accent : <b>${courant.attendu}</b></span>`;
+    enregistrer(false);
+  } else {
+    fb.innerHTML = `<span class="ko">❌ Réponse : <b>${courant.attendu}</b></span>`;
+    enregistrer(false);
+  }
+}
+
+function majScores() {
+  document.getElementById("score").textContent = `${etat.bon} / ${etat.total}`;
+  let html = "<tr><th>Temps</th><th>Réussite</th></tr>";
+  for (const t in TEMPS_LABEL) {
+    const s = etat.parTemps[t];
+    const pct = s.t ? Math.round(100 * s.b / s.t) + " %" : "—";
+    html += `<tr><td>${TEMPS_LABEL[t]}</td><td>${pct} (${s.b}/${s.t})</td></tr>`;
+  }
+  const nbErr = Object.keys(etat.erreurs).length;
+  html += `<tr><td>Formes à revoir</td><td>${nbErr}</td></tr>`;
+  document.getElementById("tableScores").innerHTML = html;
+}
+
+// ---------- ÉVÉNEMENTS ----------
+document.getElementById("btnVerifier").onclick = () => verifier(document.getElementById("reponse").value);
+document.getElementById("reponse").addEventListener("keydown", e => { if (e.key === "Enter") { repondu ? afficher() : verifier(e.target.value); } });
+document.getElementById("btnSuivant").onclick = afficher;
+document.getElementById("filtreTemps").onchange = afficher;
+document.getElementById("modeErreurs").onchange = afficher;
+
+document.getElementById("btnReponse").onclick = () => {
+  document.getElementById("feedback").innerHTML = `<span class="ko">👀 ${courant.attendu}</span>`;
+  enregistrer(false);
+};
+
+document.getElementById("btnIndice").onclick = () => {
+  const a = courant.attendu;
+  document.getElementById("feedback").textContent = `Indice : ${a.slice(0, Math.ceil(a.length / 2))}…`;
+};
+
+document.getElementById("btnReset").onclick = () => {
+  if (confirm("Effacer tout ton score et tes erreurs ?")) { localStorage.removeItem(CLE); location.reload(); }
+};
+
+// Reconnaissance vocale (Chrome / Edge / Android)
+document.getElementById("btnParler").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("Reconnaissance vocale non supportée sur ce navigateur. Utilise le clavier."); return; }
+  const rec = new SR();
+  rec.lang = "it-IT";
+  rec.interimResults = false;
+  rec.onresult = e => {
+    const dit = e.results[0][0].transcript;
+    document.getElementById("reponse").value = dit;
+    verifier(dit);
+  };
+  rec.onerror = () => { document.getElementById("feedback").textContent = "Je n'ai pas bien entendu, réessaie."; };
+  rec.start();
+};
+
+majScores();
+afficher();
+</script>
+</body>
+</html>
