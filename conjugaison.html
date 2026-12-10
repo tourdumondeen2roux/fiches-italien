@@ -26,6 +26,7 @@
 <body>
 <h1>🇮🇹 Conjugaison italienne</h1>
 <div style="text-align:center;margin-bottom:12px"><a href="index.html">← Retour aux fiches</a></div>
+
 <div class="card">
   <div class="row">
     <label>Temps :
@@ -67,7 +68,6 @@
 
 <script>
 // ---------- DONNÉES ----------
-// Personnes : io, tu, lui/lei, noi, voi, loro
 const PERSONNES = ["io", "tu", "lui/lei", "noi", "voi", "loro"];
 const TEMPS_LABEL = {
   presente: "Presente",
@@ -97,16 +97,6 @@ const VERBES = [
     passato: ["ho fatto","hai fatto","ha fatto","abbiamo fatto","avete fatto","hanno fatto"],
     imperfetto: ["facevo","facevi","faceva","facevamo","facevate","facevano"],
     futuro: ["farò","farai","farà","faremo","farete","faranno"] },
-  { inf: "stare", fr: "rester / aller (santé)",
-    presente: ["sto","stai","sta","stiamo","state","stanno"],
-    passato: ["sono stato","sei stato","è stato","siamo stati","siete stati","sono stati"],
-    imperfetto: ["stavo","stavi","stava","stavamo","stavate","stavano"],
-    futuro: ["starò","starai","starà","staremo","starete","staranno"] },
-  { inf: "venire", fr: "venir",
-    presente: ["vengo","vieni","viene","veniamo","venite","vengono"],
-    passato: ["sono venuto","sei venuto","è venuto","siamo venuti","siete venuti","sono venuti"],
-    imperfetto: ["venivo","venivi","veniva","venivamo","venivate","venivano"],
-    futuro: ["verrò","verrai","verrà","verremo","verrete","verranno"] },
   { inf: "volere", fr: "vouloir",
     presente: ["voglio","vuoi","vuole","vogliamo","volete","vogliono"],
     passato: ["ho voluto","hai voluto","ha voluto","abbiamo voluto","avete voluto","hanno voluto"],
@@ -122,6 +112,11 @@ const VERBES = [
     passato: ["ho dovuto","hai dovuto","ha dovuto","abbiamo dovuto","avete dovuto","hanno dovuto"],
     imperfetto: ["dovevo","dovevi","doveva","dovevamo","dovevate","dovevano"],
     futuro: ["dovrò","dovrai","dovrà","dovremo","dovrete","dovranno"] },
+  { inf: "venire", fr: "venir",
+    presente: ["vengo","vieni","viene","veniamo","venite","vengono"],
+    passato: ["sono venuto","sei venuto","è venuto","siamo venuti","siete venuti","sono venuti"],
+    imperfetto: ["venivo","venivi","veniva","venivamo","venivate","venivano"],
+    futuro: ["verrò","verrai","verrà","verremo","verrete","verranno"] },
   { inf: "dire", fr: "dire",
     presente: ["dico","dici","dice","diciamo","dite","dicono"],
     passato: ["ho detto","hai detto","ha detto","abbiamo detto","avete detto","hanno detto"],
@@ -132,44 +127,52 @@ const VERBES = [
     passato: ["ho visto","hai visto","ha visto","abbiamo visto","avete visto","hanno visto"],
     imperfetto: ["vedevo","vedevi","vedeva","vedevamo","vedevate","vedevano"],
     futuro: ["vedrò","vedrai","vedrà","vedremo","vedrete","vedranno"] },
-  { inf: "prendere", fr: "prendre",
-    presente: ["prendo","prendi","prende","prendiamo","prendete","prendono"],
-    passato: ["ho preso","hai preso","ha preso","abbiamo preso","avete preso","hanno preso"],
-    imperfetto: ["prendevo","prendevi","prendeva","prendevamo","prendevate","prendevano"],
-    futuro: ["prenderò","prenderai","prenderà","prenderemo","prenderete","prenderanno"] },
-  { inf: "capire", fr: "comprendre",
-    presente: ["capisco","capisci","capisce","capiamo","capite","capiscono"],
-    passato: ["ho capito","hai capito","ha capito","abbiamo capito","avete capito","hanno capito"],
-    imperfetto: ["capivo","capivi","capiva","capivamo","capivate","capivano"],
-    futuro: ["capirò","capirai","capirà","capiremo","capirete","capiranno"] },
   { inf: "parlare", fr: "parler",
     presente: ["parlo","parli","parla","parliamo","parlate","parlano"],
     passato: ["ho parlato","hai parlato","ha parlato","abbiamo parlato","avete parlato","hanno parlato"],
     imperfetto: ["parlavo","parlavi","parlava","parlavamo","parlavate","parlavano"],
     futuro: ["parlerò","parlerai","parlerà","parleremo","parlerete","parleranno"] },
+  { inf: "bere", fr: "boire",
+    presente: ["bevo","bevi","beve","beviamo","bevete","bevono"],
+    passato: ["ho bevuto","hai bevuto","ha bevuto","abbiamo bevuto","avete bevuto","hanno bevuto"],
+    imperfetto: ["bevevo","bevevi","beveva","bevevamo","bevevate","bevevano"],
+    futuro: ["berrò","berrai","berrà","berremo","berrete","berranno"] },
+  { inf: "prendere", fr: "prendre",
+    presente: ["prendo","prendi","prende","prendiamo","prendete","prendono"],
+    passato: ["ho preso","hai preso","ha preso","abbiamo preso","avete preso","hanno preso"],
+    imperfetto: ["prendevo","prendevi","prendeva","prendevamo","prendevate","prendevano"],
+    futuro: ["prenderò","prenderai","prenderà","prenderemo","prenderete","prenderanno"] },
   { inf: "mangiare", fr: "manger",
     presente: ["mangio","mangi","mangia","mangiamo","mangiate","mangiano"],
     passato: ["ho mangiato","hai mangiato","ha mangiato","abbiamo mangiato","avete mangiato","hanno mangiato"],
     imperfetto: ["mangiavo","mangiavi","mangiava","mangiavamo","mangiavate","mangiavano"],
-    futuro: ["mangerò","mangerai","mangerà","mangeremo","mangerete","mangeranno"] }
+    futuro: ["mangerò","mangerai","mangerà","mangeremo","mangerete","mangeranno"] },
+  { inf: "dormire", fr: "dormir",
+    presente: ["dormo","dormi","dorme","dormiamo","dormite","dormono"],
+    passato: ["ho dormito","hai dormito","ha dormito","abbiamo dormito","avete dormito","hanno dormito"],
+    imperfetto: ["dormivo","dormivi","dormiva","dormivamo","dormivate","dormivano"],
+    futuro: ["dormirò","dormirai","dormirà","dormiremo","dormirete","dormiranno"] }
 ];
 
-// ---------- ÉTAT & STOCKAGE ----------
-const CLE = "conjugaison_italien_v1";
+// ---------- ÉTAT ----------
+const CLE = "conjugaisonV1";
 let etat = JSON.parse(localStorage.getItem(CLE) || "null") || {
-  total: 0, bon: 0,
-  parTemps: { presente:{b:0,t:0}, passato:{b:0,t:0}, imperfetto:{b:0,t:0}, futuro:{b:0,t:0} },
-  erreurs: {}   // clé "verbe|temps|personne" -> nombre d'erreurs
+  bon: 0, total: 0, erreurs: {},
+  parTemps: { presente: {b:0,t:0}, passato: {b:0,t:0}, imperfetto: {b:0,t:0}, futuro: {b:0,t:0} }
 };
 function sauver() { localStorage.setItem(CLE, JSON.stringify(etat)); }
 
-let courant = null;   // { v, temps, p, attendu }
+let courant = null;
 let repondu = false;
+let timer = null;
+let reco = null;
+let ecoute = false;
+let modeAuto = false;
 
 // ---------- OUTILS ----------
 const norm = s => s.toLowerCase().trim().replace(/\s+/g, " ").replace(/[’']/g, "'");
-// Compare en ignorant les accents (utile pour la reconnaissance vocale)
 const sansAccent = s => norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const simple = s => sansAccent(s).replace(/[^a-z0-9 ]/g, "").trim();
 
 function tirer() {
   const filtre = document.getElementById("filtreTemps").value;
@@ -179,11 +182,15 @@ function tirer() {
   let candidats = [];
   for (const v of VERBES) for (const t of tempsListe) for (let p = 0; p < 6; p++) {
     const cle = `${v.inf}|${t}|${p}`;
-    const poids = 1 + (etat.erreurs[cle] || 0) * 3;     // les erreurs reviennent plus souvent
+    const poids = 1 + (etat.erreurs[cle] || 0) * 3;
     if (modeErr && !etat.erreurs[cle]) continue;
     candidats.push({ v, t, p, poids });
   }
-  if (!candidats.length) { alert("Aucune erreur à réviser pour l'instant 👍"); document.getElementById("modeErreurs").checked = false; return tirer(); }
+  if (!candidats.length) {
+    alert("Aucune erreur à réviser pour l'instant 👍");
+    document.getElementById("modeErreurs").checked = false;
+    return tirer();
+  }
 
   const somme = candidats.reduce((s, c) => s + c.poids, 0);
   let r = Math.random() * somme;
@@ -192,6 +199,7 @@ function tirer() {
 }
 
 function afficher() {
+  clearTimeout(timer);
   const c = tirer();
   courant = { v: c.v, temps: c.t, p: c.p, attendu: c.v[c.t][c.p] };
   repondu = false;
@@ -200,7 +208,7 @@ function afficher() {
   document.getElementById("pronom").textContent = PERSONNES[c.p];
   document.getElementById("reponse").value = "";
   document.getElementById("feedback").textContent = "";
-  document.getElementById("reponse").focus();
+  if (!modeAuto) document.getElementById("reponse").focus();
 }
 
 function enregistrer(juste) {
@@ -218,21 +226,48 @@ function enregistrer(juste) {
   sauver(); majScores();
 }
 
+function estBonTexte(texte) {
+  const dit = simple(texte);
+  if (!dit) return false;
+  return dit === simple(courant.attendu);
+}
+
+function succes() {
+  if (repondu) return;
+  document.getElementById("feedback").innerHTML = `<span class="ok">✅ Bravo ! ${courant.attendu}</span>`;
+  enregistrer(true);
+  clearTimeout(timer);
+  timer = setTimeout(afficher, 1200);
+}
+
 function verifier(texte) {
+  if (repondu) return;
   if (!texte.trim()) return;
-  const juste = norm(texte) === norm(courant.attendu);
-  const presqueJuste = !juste && sansAccent(texte) === sansAccent(courant.attendu);
-  const fb = document.getElementById("feedback");
-  if (juste) {
-    fb.innerHTML = `<span class="ok">✅ Bravo ! ${courant.attendu}</span>`;
-    enregistrer(true);
-  } else if (presqueJuste) {
-    fb.innerHTML = `<span class="ko">⚠️ Attention à l'accent : <b>${courant.attendu}</b></span>`;
-    enregistrer(false);
+  if (estBonTexte(texte)) {
+    succes();
   } else {
-    fb.innerHTML = `<span class="ko">❌ Réponse : <b>${courant.attendu}</b></span>`;
-    enregistrer(false);
+    document.getElementById("feedback").innerHTML = `<span class="ko">❌ J'ai compris « ${texte} ». Réessaie ou appuie sur Suivant.</span>`;
   }
+}
+
+// Bouton Suivant : valide la réponse, puis passe à la suite
+function suivant() {
+  if (repondu) { afficher(); return; }
+  const texte = document.getElementById("reponse").value;
+  if (texte.trim() && estBonTexte(texte)) {
+    enregistrer(true);
+    afficher();
+    return;
+  }
+  const fb = document.getElementById("feedback");
+  if (texte.trim()) {
+    fb.innerHTML = `<span class="ko">❌ Réponse : <b>${courant.attendu}</b></span>`;
+  } else {
+    fb.innerHTML = `<span class="ko">👀 Réponse : <b>${courant.attendu}</b></span>`;
+  }
+  enregistrer(false);
+  clearTimeout(timer);
+  timer = setTimeout(afficher, 2000);
 }
 
 function majScores() {
@@ -248,16 +283,99 @@ function majScores() {
   document.getElementById("tableScores").innerHTML = html;
 }
 
+// ---------- MICRO AUTOMATIQUE ----------
+const Reconnaissance = window.SpeechRecognition || window.webkitSpeechRecognition;
+const boutonMicro = document.getElementById("btnParler");
+
+function majBoutonMicro() {
+  boutonMicro.textContent = modeAuto ? "🔴 Micro actif (toucher pour arrêter)" : "🎤 Parler";
+}
+
+function creerReco() {
+  const r = new Reconnaissance();
+  r.lang = "it-IT";
+  r.continuous = true;
+  r.interimResults = true;
+  r.maxAlternatives = 5;
+
+  r.onstart = () => { ecoute = true; majBoutonMicro(); };
+
+  r.onresult = (event) => {
+    if (repondu) return;
+    let trouve = false;
+    let dernier = "";
+    const i = event.results.length - 1;
+    for (let j = 0; j < event.results[i].length; j++) {
+      const texte = event.results[i][j].transcript;
+      if (j === 0) dernier = texte;
+      if (estBonTexte(texte)) { trouve = true; dernier = texte; }
+    }
+    document.getElementById("reponse").value = dernier;
+    if (trouve) succes();
+  };
+
+  r.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      modeAuto = false;
+      document.getElementById("feedback").textContent = "Autorise le micro et la reconnaissance vocale dans les réglages de l'iPhone.";
+      majBoutonMicro();
+    }
+  };
+
+  r.onend = () => {
+    ecoute = false;
+    if (modeAuto) {
+      setTimeout(() => {
+        if (modeAuto && !ecoute) {
+          reco = creerReco();
+          try { reco.start(); } catch (e) {}
+        }
+      }, 300);
+    } else {
+      majBoutonMicro();
+    }
+  };
+  return r;
+}
+
+function demarrerMicro() {
+  if (!Reconnaissance) {
+    document.getElementById("feedback").textContent = "Micro non disponible : utilise la dictée du clavier.";
+    return;
+  }
+  modeAuto = true;
+  majBoutonMicro();
+  reco = creerReco();
+  try { reco.start(); } catch (e) {}
+}
+
+function arreterMicro() {
+  modeAuto = false;
+  if (reco) { try { reco.stop(); } catch (e) {} }
+  ecoute = false;
+  majBoutonMicro();
+}
+
+boutonMicro.onclick = () => { modeAuto ? arreterMicro() : demarrerMicro(); };
+
 // ---------- ÉVÉNEMENTS ----------
 document.getElementById("btnVerifier").onclick = () => verifier(document.getElementById("reponse").value);
-document.getElementById("reponse").addEventListener("keydown", e => { if (e.key === "Enter") { repondu ? afficher() : verifier(e.target.value); } });
-document.getElementById("btnSuivant").onclick = afficher;
+document.getElementById("reponse").addEventListener("keydown", e => {
+  if (e.key === "Enter") { repondu ? afficher() : verifier(e.target.value); }
+});
+document.getElementById("reponse").addEventListener("input", e => {
+  if (!repondu && estBonTexte(e.target.value)) succes();
+});
+document.getElementById("btnSuivant").onclick = suivant;
 document.getElementById("filtreTemps").onchange = afficher;
 document.getElementById("modeErreurs").onchange = afficher;
 
 document.getElementById("btnReponse").onclick = () => {
+  if (repondu) return;
   document.getElementById("feedback").innerHTML = `<span class="ko">👀 ${courant.attendu}</span>`;
   enregistrer(false);
+  clearTimeout(timer);
+  timer = setTimeout(afficher, 2000);
 };
 
 document.getElementById("btnIndice").onclick = () => {
@@ -269,23 +387,8 @@ document.getElementById("btnReset").onclick = () => {
   if (confirm("Effacer tout ton score et tes erreurs ?")) { localStorage.removeItem(CLE); location.reload(); }
 };
 
-// Reconnaissance vocale (Chrome / Edge / Android)
-document.getElementById("btnParler").onclick = () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert("Reconnaissance vocale non supportée sur ce navigateur. Utilise le clavier."); return; }
-  const rec = new SR();
-  rec.lang = "it-IT";
-  rec.interimResults = false;
-  rec.onresult = e => {
-    const dit = e.results[0][0].transcript;
-    document.getElementById("reponse").value = dit;
-    verifier(dit);
-  };
-  rec.onerror = () => { document.getElementById("feedback").textContent = "Je n'ai pas bien entendu, réessaie."; };
-  rec.start();
-};
-
 majScores();
+majBoutonMicro();
 afficher();
 </script>
 </body>
